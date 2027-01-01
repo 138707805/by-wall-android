@@ -1,2 +1,73 @@
-# by-wall-android
-BY Wall — 초경량 안드로이드 라이브 배경화면 (범용 비서실 wall.html 전용 WebView)
+# BY Wall
+
+범용 비서실 벽([wall.html](https://ai-company-hq-3y8.pages.dev/wall.html))을 갤럭시 배경화면으로 띄우는 초경량 안드로이드 앱입니다. 광고, 분석 SDK, 외부 라이브러리가 없습니다.
+
+## 설치 (3단계)
+
+1. **다운**: 폰에서 [Releases](https://github.com/138707805/by-wall-android/releases)의 `by-wall.apk`를 내려받습니다.
+2. **열기/설치**: 받은 파일을 열고, "출처를 알 수 없는 앱" 안내가 나오면 허용한 뒤 설치합니다.
+3. **「배경화면으로 적용」**: 앱을 열어 로그인하고 큰 버튼을 누릅니다.
+
+## 사용법
+
+앱은 지금 할 일 하나만 큰 버튼으로 보여 줍니다.
+
+1. **「1. 로그인하기」**: HQ 화면에서 코드를 입력합니다. 로그인되면 자동으로 돌아옵니다. 이미 로그인되어 있으면 이 단계는 작은 링크로 줄어듭니다.
+2. **「2. 배경화면으로 적용」**: 시스템 미리보기가 열리면 적용을 누릅니다. 기기가 바로 가기를 지원하지 않으면 라이브 배경화면 목록이 열리니, 거기서 **BY Wall**을 선택합니다.
+3. 돌아오면 **적용 완료 ✅**가 표시됩니다. 이때 나오는 **「절전 제외 켜기」**까지 누르면 끝입니다.
+
+벽의 버튼은 홈 화면의 **빈 곳**에서 누르세요. 두 번 탭하면 권한대행이 전환됩니다.
+
+## 권한
+
+| 권한 | 쓰는 곳 |
+|---|---|
+| `INTERNET` | 벽과 로그인 화면을 불러옵니다 |
+| `ACCESS_NETWORK_STATE` | WebView가 네트워크 연결 상태를 압니다 |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | 「절전 제외 켜기」를 눌렀을 때만 시스템 창을 띄웁니다 |
+
+로그인 쿠키는 폰의 앱 저장소에만 있고 HQ 외에는 보내지 않습니다.
+
+## 빌드
+
+필요한 것: JDK 17, Gradle 8.7, Android SDK(`platforms;android-34`, `build-tools;34.0.0`)
+
+```bash
+gradle --no-daemon assembleRelease
+```
+
+결과물은 `app/build/outputs/apk/release/app-release.apk`입니다. 아래 환경변수 네 개가 모두 있으면 릴리스 키로, 하나라도 없으면 debug 키로 서명합니다.
+
+`BYWALL_KEYSTORE`(키스토어 파일의 절대 경로), `BYWALL_STORE_PASSWORD`, `BYWALL_KEY_ALIAS`, `BYWALL_KEY_PASSWORD`
+
+### CI
+
+`ci/build-apk.yml`은 아직 실행되지 않습니다. 피클이 `.github/workflows/build-apk.yml`로 옮겨 실행합니다.
+
+```bash
+mkdir -p .github/workflows && git mv ci/build-apk.yml .github/workflows/build-apk.yml
+```
+
+- `main`에 push하면 서명된 `by-wall.apk`가 Release `v1.0.0`에 올라갑니다. PR 빌드는 debug 키로 서명하고 릴리스하지 않습니다.
+- **처음 실행하기 전에** 저장소 Secrets에 `BYWALL_STORE_PASSWORD`를 넣어 두세요. 넣지 않으면 이 공개 저장소에 적힌 기본 비밀번호를 쓰게 됩니다.
+- 서명 키는 Actions 캐시에 보관합니다. 7일 동안 쓰지 않으면 GitHub가 캐시를 지우고, 다음 빌드는 **새 키**로 서명됩니다. 그러면 기존 앱 위에 덮어 설치할 수 없어 앱을 지우고 다시 설치해야 합니다.
+
+## 구조
+
+```
+app/src/main/java/com/bywall/app/
+  BYWallService.java   배경화면 서비스: WebView를 서피스에 그리고 터치를 전달
+  LoginActivity.java   HQ 로그인 화면, 로그인 감지
+  MainActivity.java    로그인 → 적용 → 절전 제외 안내
+  Web.java             공통 주소, WebView 설정, 세션 확인
+app/src/main/res/      화면, 문자열, 벡터 아이콘
+ci/build-apk.yml       GitHub Actions 워크플로 원본
+```
+
+## 한계
+
+- **실기기에서 아직 확인하지 않았습니다.**
+- 소프트웨어 렌더링이라 WebGL과 동영상은 나오지 않습니다. 벽에 계속 움직이는 애니메이션이 있으면 보이는 동안 약 30fps로 그리므로 배터리를 더 씁니다.
+- 홈 화면의 앱 아이콘을 눌러도 그 자리의 터치가 벽에 함께 전달될 수 있습니다.
+- 갤럭시의 "두 번 눌러 화면 끄기"가 켜져 있으면 두 번 탭과 겹칩니다. 홈 화면 설정에서 끄세요.
+- 배경화면에서는 글자를 입력할 수 없고, `confirm()` 같은 확인 창은 뜨지 않습니다(취소로 처리).

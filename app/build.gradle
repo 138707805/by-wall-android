@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 네 값이 모두 있으면 릴리스 키로, 하나라도 없으면 debug 키로 서명한다.
+def signingEnv = ['BYWALL_KEYSTORE', 'BYWALL_STORE_PASSWORD', 'BYWALL_KEY_ALIAS', 'BYWALL_KEY_PASSWORD']
+        .collect { System.getenv(it) }
+def hasReleaseKey = signingEnv.every { it }
+
+android {
+    namespace 'com.bywall.app'
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'com.bywall.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(signingEnv[0])
+                storePassword signingEnv[1]
+                keyAlias signingEnv[2]
+                keyPassword signingEnv[3]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
