@@ -87,9 +87,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release upload v1.1.0 by-wall.apk --clobber
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 by-wall.apk --clobber
           else
-            gh release create v1.1.0 by-wall.apk --target "$GITHUB_SHA" \
-              --title "BY Wall v1.1.0" --notes "by-wall.apk를 내려받아 설치하세요."
+            gh release create v1.0.0 by-wall.apk --target "$GITHUB_SHA" \
+              --title "BY Wall v1.0.0" --notes "by-wall.apk를 내려받아 설치하세요."
           fi
