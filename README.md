@@ -42,15 +42,11 @@ gradle --no-daemon assembleRelease
 
 ### CI
 
-`ci/build-apk.yml`은 아직 실행되지 않습니다. 피클이 `.github/workflows/build-apk.yml`로 옮겨 실행합니다.
+`.github/workflows/build-apk.yml`이 `main` push·PR·수동 실행(`workflow_dispatch`)마다 자동으로 돕니다. 같은 내용의 원본이 `ci/build-apk.yml`에 있습니다.
 
-```bash
-mkdir -p .github/workflows && git mv ci/build-apk.yml .github/workflows/build-apk.yml
-```
-
-- `main`에 push하면 서명된 `by-wall.apk`가 Release `v1.0.0`에 올라갑니다. PR 빌드는 debug 키로 서명하고 릴리스하지 않습니다.
-- **처음 실행하기 전에** 저장소 Secrets에 `BYWALL_STORE_PASSWORD`를 넣어 두세요. 넣지 않으면 이 공개 저장소에 적힌 기본 비밀번호를 쓰게 됩니다.
-- 서명 키는 Actions 캐시에 보관합니다. 7일 동안 쓰지 않으면 GitHub가 캐시를 지우고, 다음 빌드는 **새 키**로 서명됩니다. 그러면 기존 앱 위에 덮어 설치할 수 없어 앱을 지우고 다시 설치해야 합니다.
+- `main`에 push하면 서명된 `by-wall.apk`가 Release `v1.0.0`에 올라갑니다(`v1.0.0`이 이미 있으면 파일만 덮어씁니다). PR 빌드는 debug 키로 서명하고 릴리스하지 않습니다.
+- 서명 키는 Actions 캐시(`bywall-release-keystore-v1`)에 보관하고, 없으면 `keytool`로 새로 만듭니다. 비밀번호는 저장소 Secrets의 `BYWALL_STORE_PASSWORD`를 쓰고, 없으면 워크플로에 적힌 기본값을 씁니다.
+- 서명 키 캐시가 7일 동안 쓰이지 않아 GitHub가 지우면 다음 빌드는 **새 키**로 서명됩니다. 그러면 기존 앱 위에 덮어 설치할 수 없어 앱을 지우고 다시 설치해야 합니다.
 
 ## 구조
 
